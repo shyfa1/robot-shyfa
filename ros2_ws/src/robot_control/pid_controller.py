@@ -1,9 +1,10 @@
 class PIDController:
-    def __init__(self, kp, ki, kd):
+    def __init__(self, kp, ki, kd, integral_limit=10.0):
         self.kp = kp
         self.ki = ki
         self.kd = kd
 
+        self.integral_limit = integral_limit
         self.previous_error = 0.0
         self.integral = 0.0
 
@@ -14,6 +15,13 @@ class PIDController:
         error = setpoint - measurement
 
         self.integral += error * dt
+
+        # Anti-windup menggunakan integral clamping
+        self.integral = max(
+            -self.integral_limit,
+            min(self.integral, self.integral_limit)
+        )
+
         derivative = (error - self.previous_error) / dt
 
         output = (

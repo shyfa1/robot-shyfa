@@ -46,6 +46,41 @@ class TestPIDController(unittest.TestCase):
 
         self.assertEqual(pid.integral, 2.0)
 
+    def test_anti_windup_negative(self):
+        pid = PIDController(
+            kp=0.0,
+            ki=1.0,
+            kd=0.0,
+            integral_limit=2.0
+        )
+
+        for _ in range(5):
+            pid.compute(0.0, 10.0, 1.0)
+
+        self.assertAlmostEqual(pid.integral, -2.0)
+
+    def test_anti_windup_recovery(self):
+        pid = PIDController(
+            kp=0.0,
+            ki=1.0,
+            kd=0.0,
+            integral_limit=2.0
+        )
+
+        for _ in range(5):
+            pid.compute(10.0, 0.0, 1.0)
+
+        self.assertAlmostEqual(pid.integral, 2.0)
+
+        pid.compute(0.0, 1.0, 1.0)
+        self.assertAlmostEqual(pid.integral, 1.0)
+
+        pid.compute(0.0, 1.0, 1.0)
+        self.assertAlmostEqual(pid.integral, 0.0)
+
+        pid.compute(0.0, 1.0, 1.0)
+        self.assertAlmostEqual(pid.integral, -1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
